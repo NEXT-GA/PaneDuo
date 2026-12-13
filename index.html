@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f5f8" />
+    <title>PaneDuo</title>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="paper-ink-outline" x="-2%" y="-4%" width="104%" height="108%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="variation" />
+          <feDisplacementMap in="SourceGraphic" in2="variation" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <div id="root"></div><script type="module" src="/src/entry.ts"></script>
+  </body>
+</html>
+

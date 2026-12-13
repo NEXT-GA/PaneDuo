@@ -1,0 +1,19 @@
+
+html,body { margin:0; width:100%; height:100%; overflow:hidden; }
+body { background:#172330ed; font:12px "Segoe UI",sans-serif; color:#fff; touch-action:none; user-select:none; }
+.left,.right { cursor:ns-resize; }
+.top,.bottom { cursor:ew-resize; }
+.tick { pointer-events:none; }
+.tick { position:absolute; border-color:#a7bfd0; border-style:solid; border-width:0; }
+.tick.major { color:#fff; border-color:#67d2ff; }
+.left .tick,.right .tick { width:10px; border-top-width:1px; }
+.left .tick { left:0; } .right .tick { right:0; }
+.left .major,.right .major { width:100%; }
+.left b,.right b { position:absolute; top:0; transform:translateY(-1.15em); padding:0 4px; }
+.left b { left:7px; } .right b { right:7px; }
+.top .tick,.bottom .tick { height:9px; border-left-width:1px; }
+.top .tick { top:0; } .bottom .tick { bottom:0; }
+.top .major,.bottom .major { height:100%; }
+.top b,.bottom b { position:absolute; left:3px; white-space:nowrap; }
+.top b { top:8px; } .bottom b { bottom:7px; }
+

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tools/
+src-tauri/target/
+
+.qa/
+release/
+src-tauri/gen/
+.env*
+*.log

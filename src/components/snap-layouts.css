@@ -1,0 +1,12 @@
+.snap-library-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+.snap-library { display:grid; grid-template-columns:repeat(auto-fill,minmax(126px,1fr)); gap:10px; margin:8px 0 12px; }
+.snap-library-card { position:relative; min-width:0; }
+.snap-library-choice { display:grid; grid-template-rows:76px auto; align-items:center; gap:8px; width:100%; height:100%; padding:10px 34px 10px 10px; background:var(--sys-card); color:var(--sys-text); border:1px solid var(--sys-border); border-radius:9px; text-align:left; overflow-wrap:anywhere; }
+.snap-library-choice[aria-pressed=true] { border-color:var(--sys-accent); box-shadow:inset 0 -2px var(--sys-accent); }
+.snap-library-tools { position:absolute; right:5px; top:6px; display:grid; gap:4px; }
+.snap-library-tools .button { padding:0; min-height:26px; width:26px; display:grid; place-items:center; background:var(--sys-card); color:var(--sys-text); border-color:var(--sys-border); }
+.snap-mini-group { display:flex; gap:5px; align-self:stretch; min-width:0; }
+.snap-mini-slot { flex:1; display:grid; place-items:center; align-self:stretch; min-width:0; container-type:inline-size; }
+.snap-mini { position:relative; max-width:100%; border-radius:4px; outline:1px solid var(--sys-border); }
+.snap-mini i { position:absolute; border:1px solid var(--sys-bg); border-radius:4px; background:color-mix(in srgb,var(--sys-text) 15%,var(--sys-bg)); }
+.snap-library button:focus-visible { outline:2px solid var(--sys-accent); outline-offset:2px; }

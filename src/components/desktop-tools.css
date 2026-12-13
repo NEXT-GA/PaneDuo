@@ -1,0 +1,28 @@
+.audio-trigger,.timer-trigger,.device-option,.timer-actions button {
+  display:flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--sys-text);padding:4px;border-radius:7px;min-width:0;text-align:left;
+}
+.audio-trigger span,.app-volume span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-trigger {justify-self:start;max-width:100%;border-radius:16px;background:var(--sys-hover);padding:3px 7px}
+.system-uptime {align-items:center}
+.timer-trigger {padding:1px;justify-self:start;color:var(--sys-secondary);font-size:11px}
+.tool-flyout {position:relative;width:100%;height:100%;overflow:auto;border-radius:16px;
+ background:color-mix(in srgb,var(--sys-bg) 95%,transparent);backdrop-filter:blur(24px);padding:14px;
+ border:1px solid var(--widget-outline);box-shadow:0 8px 28px #0003;font-size:13px;color:var(--sys-text)}
+.tool-flyout .tool-close {position:absolute;right:8px;top:6px}
+.tool-flyout h4 {font-size:12px;color:var(--sys-secondary);margin:0 0 6px}
+.tool-flyout > div+div:not(.app-volume),.tool-flyout div+h4 {margin-top:10px}
+.tool-flyout .icon-button{color:var(--sys-secondary);flex:none;width:25px;height:24px}
+.device-option {width:100%;gap:9px;padding:6px}
+.device-option span {flex:1;overflow-wrap:anywhere}
+.device-option small,.tool-flyout small {display:block;color:var(--sys-secondary)}
+.device-option svg:first-child {width:29px;height:29px;padding:6px;border-radius:50%;background:var(--sys-hover)}
+.device-option[aria-pressed=true] svg:first-child,.timer-actions button[aria-pressed=true],.tool-flyout .primary {background:var(--sys-accent);color:var(--sys-bg)}
+.device-option svg:last-child{color:var(--sys-accent)}
+.tool-flyout .app-volume {display:grid;grid-template-columns: minmax(0,1fr) 40% 36px 25px;align-items:center;font-size:12px;margin:6px 0;gap:5px}
+.app-volume output{text-align:right}
+.timer-actions,.tool-flyout form{display:flex;gap:4px;align-items:center}
+.timer-actions button {padding:7px 13px;background:var(--sys-hover)}
+.tool-flyout form {align-items:end;margin:14px 0;gap:12px}
+.tool-flyout input[type=number] {width:96px;background:var(--sys-card);color:inherit;border-color:var(--widget-outline)}
+.tool-flyout p{margin:10px 0}
+.tool-flyout button:hover,.audio-trigger:hover,.timer-trigger:hover {background:color-mix(in srgb,var(--sys-accent) 16%,var(--sys-bg));color:var(--sys-text)}

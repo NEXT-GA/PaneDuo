@@ -1,0 +1,7 @@
+{
+  "$schema":"https://schema.tauri.app/config/2",
+  "productName":"PaneDuo", "version":"0.1.0", "identifier":"com.paneduo.tauri",
+  "build":{"beforeDevCommand":"npm run dev:web","devUrl":"http://127.0.0.1:1420","beforeBuildCommand":"npm run build","frontendDist":"../dist"},
+  "app":{"windows":[{"label":"controller","url":"index.html?surface=controller","visible":false,"skipTaskbar":true,"width":1,"height":1}],"security":{"csp":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost 'self' ws://127.0.0.1:1420; object-src 'none'; base-uri 'self'"}},
+  "bundle":{"active":true,"targets":["nsis"],"resources":["native/*"],"icon":["icons/icon.ico"]}
+}

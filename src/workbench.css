@@ -1,0 +1,81 @@
+.dock-shell, .desk-widget {
+  color: #eceef3;
+  background: #17191eed;
+  border-radius: 15px;
+  height: 100dvh;
+  overflow: hidden;
+}
+.dock { height: 58px; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.dock button, .dock-menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.dock button:hover, .dock-menu button:hover, .dock-tools button[aria-pressed=true] { background: #ffffff18; }
+.dock .dock-add { border: 1px dashed #aeb4c17a; }
+.dock-items { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow: auto; }
+.dock-items button { background: #ffffff0e; }
+.dock-workspace button span { flex:none; white-space:nowrap; }
+.dock-layouts, .dock-apps { display:flex; align-items:center; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:thin; padding:3px; }
+.dock-layouts { flex:1; }
+.dock-layout-slot { position:relative; display:flex; flex:none; touch-action:none; user-select:none; }
+.dock-layout-slot > .dock-workspace,.dock-shortcut > .dock-launch {
+  scale:var(--layout-magnify,1);
+  transition:scale 135ms cubic-bezier(.22,.8,.26,1);
+}
+[data-dock-magnify]:hover { z-index:2; }
+.dock-layout-slot[data-rail-dragging=true] {
+  border-radius:8px;
+  background:color-mix(in srgb, var(--sys-accent) 12%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--sys-accent) 45%, transparent);
+}
+.dock-layout-slot[data-rail-dragging=true] > * { visibility:hidden; }
+:is(.dock-layouts,.dock-apps):has([data-rail-dragging=true]),
+:is(.dock-layouts,.dock-apps):has([data-rail-dragging=true]) button { cursor:grabbing; }
+.dock-layout-proxy { position:fixed; top:0; left:0; z-index:3000; pointer-events:none; }
+.dock-layout-proxy-card {
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  gap:7px; padding:0 8px; border-radius:9px; border:1px solid var(--widget-outline);
+  background:color-mix(in srgb, var(--sys-bg) 89%, var(--sys-accent)); color:var(--sys-text);
+  box-shadow:0 6px 17px #0004; font-size:12px; white-space:nowrap;
+  animation:dock-layout-lift 160ms cubic-bezier(.22,.8,.26,1) both;
+}
+.dock-layout-proxy-card svg { flex:none; }
+.dock-layout-proxy-card span { overflow:hidden; text-overflow:ellipsis; }
+@keyframes dock-layout-lift { from { scale:1; } to { scale:1.07; } }
+@media (prefers-reduced-motion: reduce) {
+  .dock-layout-slot > .dock-workspace,.dock-shortcut > .dock-launch { scale:1; transition:none; }
+  .dock-layout-proxy-card { animation:none; }
+}
+[data-reduced-motion=true] .dock-layout-proxy-card { animation:none; }
+.dock-apps { margin-inline-start:auto; }
+.dock-layouts + .dock-apps { max-width:50%; border-inline-start:1px solid var(--widget-outline); padding-inline-start:10px; }
+.dock-shortcut { position:relative; flex:none; }
+.dock-layout-slot img { -webkit-user-drag:none; }
+.dock-shortcut .dock-launch { width:42px; height:38px; }
+.dock-tools { gap: 2px; }
+.dock-menu { width: min(300px, 100%); padding: 8px 12px; }
+.dock-menu > button { width: 100%; justify-content: flex-start; }
+.dock-menu form { display: grid; gap: 8px; }
+.dock-menu input { background: #292c34; border-color: #ffffff32; color: inherit; }
+.dock-form-actions { display: flex; justify-content: flex-end; gap: 4px; }
+.dock-form-actions button:last-child { background: #394e73; }
+.desk-widget { display: flex; flex-direction: column; }
+.desk-widget-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 6px 15px; font-size: 14px; border-bottom: 1px solid #ffffff16; }
+.desk-widget-body { flex: 1; min-height: 0; overflow: auto; background: #f1f3f7; color: var(--ink); padding: 10px; }
+.desk-widget-body .page-heading { margin: 0 0 8px; }
+.desk-widget-body .page-heading h1, .desk-widget-body .p-quiet-hint, .desk-widget-body .info-strip, .desk-widget-body .p-add-note, .desk-widget-body .shelf-illustration, .desk-widget-body .shelf-empty p { display: none; }
+.desk-widget-body .p-section-toolbar { margin: 8px 0; }
+.desk-widget-body .p-notes-grid { grid-template-columns: 1fr; gap: 8px; }
+.desk-widget-body .p-productivity-page { animation: none; }
+.desk-widget-body .p-task-modal { max-height: 95vh; overflow: auto; padding: 12px; }
+.desk-widget-body .p-form-grid { grid-template-columns: 1fr; }
+.desk-widget-body .shelf-empty { min-height: 160px; }

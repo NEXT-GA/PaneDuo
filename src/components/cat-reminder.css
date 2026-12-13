@@ -1,0 +1,68 @@
+.cat-reminder {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 3px 8px 0;
+}
+.cat-reminder-character {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 208px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cat-reminder-character:focus-visible {
+  outline: 2px dashed #888;
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+.reminder-cat-drawing { display: block; width: 208px; height: 120px; pointer-events: none; }
+.cat-reminder[data-pose=run] .cat-reminder-character {
+  animation: cat-enter-lane 1.4s cubic-bezier(.33,.26,.71,.88) both;
+}
+.cat-reminder-bubble {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: min(100%, 244px);
+  margin-bottom: -16px;
+  padding: 11px 22px 14px;
+  color: #201d1a;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+}
+.cat-reminder-bubble > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: #fffefd;
+  stroke: #1e1c1a;
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cat-reminder-bubble > div { position: relative; overflow: auto; overflow-wrap: anywhere; }
+.cat-reminder[data-peek=true] { flex-direction: row; justify-content: flex-end; padding: 8px 0 8px 8px; }
+.cat-reminder[data-peek=true] .cat-reminder-character { width: 87px; height: 120px; overflow: hidden; }
+.cat-reminder[data-peek=true] .reminder-cat-drawing { position: absolute; left: -101px; top: 0; }
+.cat-reminder[data-peek=true] .cat-reminder-bubble { margin: 0 -7px 4px 0; max-width: 237px; max-height: 93%; padding: 12px 24px 15px 18px; }
+.cat-reminder[data-peek=true] .cat-reminder-bubble > svg { width: calc(100% + 2px); }
+.cat-reminder[data-pose=hide] .cat-reminder-character { animation: cat-duck .34s ease-in both; }
+.cat-reminder[data-pose=peek][data-quiet=false] .cat-reminder-character { animation: cat-peek .38s cubic-bezier(.17,.84,.3,1.14) both; }
+@keyframes cat-enter-lane { from { transform: translateX(-164px); } to { transform: none; } }
+@keyframes cat-duck { to { transform: translateX(100%); } }
+@keyframes cat-peek { from { transform: translateX(100%); } }

@@ -1,0 +1,34 @@
+:root[data-glance="fluent"][data-theme="light"]:is([data-material="glass"],[data-material="solid"]) {
+  --sys-bg:var(--light--sys-bg);
+  --sys-text:var(--light--sys-text);
+  --sys-secondary:var(--light--sys-secondary);
+  --sys-border:var(--light--sys-border);
+  --sys-hover:var(--light--sys-hover);
+  --sys-accent:var(--light--sys-accent);
+  --widget-outline:var(--light--widget-outline);
+  --panel-radius:var(--light--panel-radius);
+  --glance-control:var(--light--glance-control);
+  --glance-body:var(--light--glance-body);
+  --glance-weight:var(--light--glance-weight);
+}
+:root[data-glance="fluent"][data-theme="dark"]:is([data-material="glass"],[data-material="solid"]) {
+  --sys-bg:var(--dark--sys-bg);
+  --sys-text:var(--dark--sys-text);
+  --sys-secondary:var(--dark--sys-secondary);
+  --sys-border:var(--dark--sys-border);
+  --sys-hover:var(--dark--sys-hover);
+  --sys-accent:var(--dark--sys-accent);
+  --widget-outline:var(--dark--widget-outline);
+  --panel-radius:var(--dark--panel-radius);
+  --glance-control:var(--dark--glance-control);
+  --glance-body:var(--dark--glance-body);
+  --glance-weight:var(--dark--glance-weight);
+}
+:root[data-glance]:is([data-material="glass"],[data-material="solid"]) :is(.dock-shell,.desk-widget,.popup-surface) {
+  font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;
+  font-size:var(--glance-body);
+  font-weight:var(--glance-weight);
+}
+:root[data-glance]:is([data-material="glass"],[data-material="solid"]) :is(.titlebar-actions,.popup-surface) button:not(.dock-add,[role="switch"]) {
+  border-radius:var(--glance-control);
+}

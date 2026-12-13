@@ -1,0 +1,6 @@
+{
+  "identifier": "clipboard-resize",
+  "description": "Start native resizing from the Clipboard History and floating note window edges",
+  "windows": ["clipboard-history", "note-*"],
+  "permissions": ["core:window:allow-start-resize-dragging"]
+}
