@@ -74,16 +74,25 @@ export function TransferStation({ enabled = true }: { enabled?: boolean }) {
     return () => element?.removeEventListener('paneduo-transfer-drop', receiveNativeDrop);
   });
 
+  const dirty = useRef(true);
+  const visiblePanel = useRef(enabled);
+  useEffect(() => { visiblePanel.current = enabled; }, [enabled]);
+  const [revision, setRevision] = useState(0);
+  useEffect(() => api.onTransfers(() => {
+    dirty.current = true;
+    if (visiblePanel.current) setRevision(v => v + 1);
+  }), []);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || busy || !dirty.current) return;
     let active = true;
-    const refresh = () => void api.listTransfers().then(value => {
-      if (active && !changing.current) setItems(value);
+    void api.listTransfers().then(value => {
+      if (active && !changing.current) {
+        dirty.current = false;
+        setItems(value);
+      }
     }).catch(() => { if (active) notify(t('无法读取中转站')); });
-    refresh();
-    const off = api.onTransfers(refresh);
-    return () => { active = false; off(); };
-  }, [notify, enabled]);
+    return () => { active = false; };
+  }, [notify, enabled, busy, revision]);
 
   async function change(action: () => Promise<TransferItem[]>) {
     if (changing.current || !isNative) return;
@@ -173,7 +182,7 @@ function TransferCard({ item, copy, remove, pin, importImage, enabled }: { item:
   const [preview, setPreview] = useState('');
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!enabled || !isImage(item) || !element.current) return;
+    if (!enabled || preview || !isImage(item) || !element.current) return;
     let active = true;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -182,7 +191,7 @@ function TransferCard({ item, copy, remove, pin, importImage, enabled }: { item:
     });
     observer.observe(element.current);
     return () => { active = false; observer.disconnect(); };
-  }, [item.id, item.kind, item.value, enabled]);
+  }, [item.id, item.kind, item.value, enabled, preview]);
 
   return <div className="transfer-card" ref={element} data-context-row>
     <button className="transfer-entry" data-context-action={item.kind === 'text' ? undefined : t('打开')} aria-label={title} title={item.kind === 'file' ? item.value : title}

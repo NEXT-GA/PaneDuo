@@ -471,3 +471,13 @@ test('OSD puts the primary screen first, then uses Windows numbering', () => {
   assert.equal(screenNumber(two, 1, displays[1].displayNumber), 1);
   assert.equal(osdScreenNumber(monitors[0].id), 2);
 });
+
+test('collapsed top workbench fits the full row, borders and gutters at fractional scales', () => {
+  for (const [width,height] of [[2560,1392],[1366,728],[728,1366],[1024,600]]) {
+    const area = {x:0,y:0,width,height};
+    for (const expandedCount of [0,8]) {
+      const bounds = dockPanelBounds(area,{edge:'top',portrait:width<height},0,{width:1360,height:400},expandedCount);
+      assert.equal(bounds.height,Math.ceil(74*dockPanelScale(area)));
+    }
+  }
+});

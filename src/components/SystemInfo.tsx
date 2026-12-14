@@ -17,6 +17,10 @@ type Media = {
 type Status = { uptime: number; audio: Audio | null; media: Media | null };
 import { lastBatteries, saveBatteries, type BatteryReading } from '../core/battery-cache';
 const query = <Result,>(action: string, value?: number) => invoke<Result>('system_info', { action, value });
+import { WidgetSnapshot } from '../core/widget-snapshot';
+const devicesSnapshot = new WidgetSnapshot<BatteryReading[]>(30_000);
+const statusSnapshot = new WidgetSnapshot<{ status: Status; time: number }>(800);
+const readStatus = async () => ({ status: await query<Status>('status'), time: performance.now() });
 const timestamp = (seconds: number) => {
   const whole = Math.max(0, Math.floor(seconds));
   return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
@@ -45,49 +49,51 @@ export function SystemInfo({ active, moving }: { active: boolean; moving?: 'sour
   const [message, setMessage] = useState('');
   const volumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const version = useRef(0);
-  const nextDeviceScan = useRef(0);
-  const deviceScan = useRef<Promise<BatteryReading[]> | null>(null);
   const refreshDevices = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!active) return;
     let cancelled = false, polling = false;
-    function scan() {
-      if (!isNative) return;
-      nextDeviceScan.current = Date.now() + 30_000;
+    let scanning = false, retryAt = 0;
+    function scan(force = false) {
+      if (!isNative || scanning || (!force && Date.now() < retryAt)) return;
+      const task = devicesSnapshot.read(async () => {
+        const items = await query<BatteryReading[]>('batteries');
+        saveBatteries(items);
+        return items;
+      }, force);
+      if (!task) return;
+      scanning = true;
       setScanningDevices(true);
-      if (!deviceScan.current) {
-        deviceScan.current = query<BatteryReading[]>('batteries').then(items => {
-          saveBatteries(items);
-          return items;
-        }).finally(() => { deviceScan.current = null; });
-      }
-      void deviceScan.current.then(items => {
+      void task.then(items => {
         if (!cancelled) setDevices(items);
-        else nextDeviceScan.current = 0;
       }).catch(() => {
+        retryAt = Date.now() + 30_000;
         if (!cancelled) setDevices(lastBatteries());
-        else nextDeviceScan.current = 0;
       }).finally(() => {
+        scanning = false;
         if (!cancelled) setScanningDevices(false);
       });
     }
-    refreshDevices.current = scan;
+    refreshDevices.current = () => scan(true);
     async function refresh() {
       if (document.hidden) return;
       setNow(new Date());
       if (!isNative) return;
-      if (Date.now() >= nextDeviceScan.current && !deviceScan.current) scan();
+      scan();
       if (polling) return;
+      const task = statusSnapshot.read(readStatus);
+      if (!task) return;
       polling = true;
       const request = version.current;
       try {
-        const result = await query<Status>('status');
-        if (!cancelled && request === version.current) setSample({ status: result, time: performance.now() });
+        const result = await task;
+        if (!cancelled && request === version.current) setSample(result);
       } catch { /* Retry on the next tick. */ }
       finally { polling = false; }
     }
-    if (deviceScan.current) scan();
+    if (isNative && devicesSnapshot.current) setDevices(devicesSnapshot.current.value);
+    if (isNative && statusSnapshot.current) setSample(statusSnapshot.current.value);
     void refresh();
     const timer = setInterval(refresh, 1000);
     document.addEventListener('visibilitychange', refresh);
@@ -109,8 +115,10 @@ export function SystemInfo({ active, moving }: { active: boolean; moving?: 'sour
     try {
       const result = await query<Audio | boolean>(action, value);
       if (result === false) throw new Error();
-      const refreshed = await query<Status>('status');
-      if (version.current === request) setSample({ status: refreshed, time: performance.now() });
+      if (request !== version.current) return;
+      statusSnapshot.invalidate();
+      const refreshed = await statusSnapshot.read(readStatus);
+      if (version.current === request) setSample(refreshed);
     } catch {
       if (version.current === request) setMessage(t('设备或播放器未接受操作'));
     } finally {

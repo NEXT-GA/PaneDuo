@@ -2,7 +2,7 @@
 
 **Save a multi-monitor workspace and bring it back in one click.** PaneDuo remembers where your apps and folders belong on Windows, including the tabs you had open in File Explorer.
 
-[Download for Windows x64](https://github.com/lzhhenr/PaneDuo/releases/latest) · [Getting started](#getting-started) · [Build from source](#build-from-source)
+[Download for Windows x64](https://github.com/NEXT-GA/PaneDuo/releases/latest) · [Getting started](#getting-started) · [Build from source](#build-from-source)
 
 ## Workspaces and quick layouts
 
@@ -31,7 +31,7 @@ To move just one window, point at it and open **Quick layouts** with your keyboa
 
 ## Getting started
 
-1. Download the Windows x64 portable ZIP from [Releases](https://github.com/lzhhenr/PaneDuo/releases/latest).
+1. Download the Windows x64 portable ZIP from [Releases](https://github.com/NEXT-GA/PaneDuo/releases/latest).
 2. Extract the entire archive. Keep the **native** folder next to **PaneDuo.exe**.
 3. Run **PaneDuo.exe**. Arrange your windows, then click **+** on the workspace bar to save your first layout.
 

@@ -115,6 +115,20 @@ body[data-surface]:not([data-surface=main],[data-surface=quick]) .loading-screen
 .widget-group .dock { height:100%; flex-direction:row; align-items:center; }
 .widget-group .dock-items { flex-direction:row; align-items:center; }
 .widget-group[data-edge=top] .dock { height:auto; min-height:56px; }
+/* The collapsed host can lose CSS pixels to WebView scaling. Keep the
+   rounded shell inside it and absorb the difference in the outer gutters. */
+.widget-group[data-edge=top][data-rail-only=true] {
+  padding-block:clamp(2px, calc((100dvh - 58px) / 2), 8px);
+}
+.widget-group[data-edge=top][data-rail-only=true] > .dock-shell {
+  height:100%;
+  min-height:0;
+  max-height:58px;
+}
+.widget-group[data-edge=top][data-rail-only=true] > .dock-shell > .dock {
+  height:100%;
+  min-height:0;
+}
 .widget-group[data-edge=top] .dock-items { flex-wrap:nowrap; overflow:visible; gap:4px; }
 .widget-group[data-edge=top] :is(.dock-layouts,.dock-apps) {
   flex:none; flex-wrap:nowrap; max-width:none; overflow:visible; padding:6px;

@@ -207,7 +207,9 @@ export function dockPanelBounds(
     : Math.max(wideTop ? Math.round(layoutWidth * 532 / 2541) : 372, rows * 250 + 68);
   // Reserve a two-line shortcut rail and keep the cards usable even with old saved bounds.
   const portraitMinimum = portraitTop && count > 0 ? rows * 270 + (rows - 1) * 8 + 136 : 0;
-  const height = Math.min(Math.round((!side && count === 0 ? 72 : Math.max(portraitMinimum, saved?.height ?? preferredHeight)) * scale), area.height - top - margin);
+  // Single row, shell borders and outer gutters. Round outwards at fractional DPI.
+  const topRailHeight = Math.ceil((56 + 2 + 2 * 8) * scale);
+  const height = Math.min(!side && count === 0 ? topRailHeight : Math.round(Math.max(portraitMinimum, saved?.height ?? preferredHeight) * scale), area.height - top - margin);
   return {
     x: Math.round(edge === 'left' || (wideTop && !saved && area.width <= 2560) ? area.x + margin : edge === 'right' ? area.x + area.width - width - margin : area.x + (area.width - width) / 2),
     y: Math.round(side ? area.y + (area.height - height) / 2 : area.y + top),

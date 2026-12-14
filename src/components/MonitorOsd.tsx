@@ -41,9 +41,7 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
   const { displays, notify, isNative } = useApp();
   const [grayscale, setGrayscale] = useState(false);
   const [grayscaleBusy, setGrayscaleBusy] = useState(false);
-  useEffect(() => {
-    if (enabled) void api.grayscale().then(setGrayscale).catch(console.error);
-  }, [enabled]);
+  const lastScan = useRef<{ displays: typeof displays; time: number } | null>(null);
 
   async function toggleGrayscale() {
     setGrayscaleBusy(true);
@@ -77,7 +75,8 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
   const [advancedRevision, setAdvancedRevision] = useState(0);
   const [busy, setBusy] = useState(true);
   const refreshing = useRef(false);
-  const refreshAgain = useRef(false);
+  const scanDisplays = useRef<typeof displays | null>(null);
+  const refreshAgain = useRef<(() => void) | null>(null);
   const [night, setNight] = useState<boolean | null>(null);
   const [nightBusy, setNightBusy] = useState(false);
   const nightSequence = useRef(0);
@@ -86,17 +85,23 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
   const nightWrites = useRef(0);
 
   async function update(request?: MonitorChange) {
-    if (!request && refreshing.current) { refreshAgain.current = true; return; }
+    if (!request && refreshing.current) {
+      if (scanDisplays.current !== displays) refreshAgain.current = () => void update();
+      return;
+    }
     const id = ++sequence.current;
     if (request) setEdits(current => [...current, { sequence: id, change: request }]);
-    else { refreshing.current = true; setBusy(true); }
+    else { refreshing.current = true; scanDisplays.current = displays; setBusy(true); }
     try {
       const next = await api.monitors(request);
       if (request) {
         const byId = new Map(next.map(item => [item.id, item]));
         setConfirmed(current => current.map(item => byId.get(item.id) ?? item));
         if (next.some(item => item.failed)) notify(t('部分设置未生效，请检查显示器支持情况'));
-      } else setConfirmed(next);
+      } else {
+        lastScan.current = { displays, time: performance.now() };
+        setConfirmed(next);
+      }
     } catch {
       notify(request ? t('显示器设置未能更新') : t('无法读取显示器'));
     } finally {
@@ -104,7 +109,9 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
       else {
         refreshing.current = false;
         setBusy(false);
-        if (refreshAgain.current) { refreshAgain.current = false; void update(); }
+        const queued = refreshAgain.current;
+        refreshAgain.current = null;
+        queued?.();
       }
     }
   }
@@ -134,7 +141,26 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
     }
   }
 
-  useEffect(() => { if (enabled) { void update(); void nightLight(); } }, [displays, enabled]);
+  useEffect(() => {
+    if (!enabled) return;
+    const sample = () => {
+      if (document.hidden) return;
+      const last = lastScan.current;
+      if (last?.displays === displays && performance.now() - last.time < 30_000) return;
+      if (refreshing.current && scanDisplays.current === displays) return;
+      void update();
+      void nightLight();
+      void api.grayscale().then(setGrayscale).catch(console.error);
+    };
+    sample();
+    const timer = setInterval(sample, 30_000);
+    document.addEventListener('visibilitychange', sample);
+    return () => {
+      clearInterval(timer);
+      refreshAgain.current = null;
+      document.removeEventListener('visibilitychange', sample);
+    };
+  }, [displays, enabled]);
   useEffect(() => api.onSolarBrightness(changes => {
     const byId = new Map(changes.map(item => [item.id, item.brightness]));
     setConfirmed(current => current.map(item => byId.has(item.id) ? { ...item, brightness: byId.get(item.id)! } : item));
@@ -149,16 +175,23 @@ export function MonitorOsd({ enabled = true }: { enabled?: boolean }) {
   }));
   const selected = monitors.find(item => item.id === selectedId) ?? orderedMonitors[0];
   const activeId = selected?.id;
+  const lastAdvanced = useRef<{ id:string; revision:number; time:number; displays:typeof displays } | null>(null);
   useEffect(() => {
     if (!enabled || !advanced || !activeId) return;
+    const last = lastAdvanced.current;
+    if (last?.id === activeId && last.revision === advancedRevision &&
+        last.displays === displays && performance.now() - last.time < 30_000) return;
     let active = true;
-    setAdvancedData(null);
+    lastAdvanced.current = null;
     setAdvancedError(false);
     void api.displayAdvanced(activeId).then(data => {
-      if (active) setAdvancedData({ id: activeId, data });
+      if (active) {
+        lastAdvanced.current = {id:activeId, revision:advancedRevision, time:performance.now(), displays};
+        setAdvancedData({ id: activeId, data });
+      }
     }).catch(() => { if (active) setAdvancedError(true); });
     return () => { active = false; };
-  }, [advanced, activeId, advancedRevision, enabled]);
+  }, [advanced, activeId, advancedRevision, enabled, displays]);
   const details = advancedData?.id === activeId ? advancedData?.data : undefined;
   async function adjust(change: DisplayAdjustment) {
     if (!activeId || adjusting) return;

@@ -46,14 +46,21 @@ export function ClipboardHistory({ popup=false, showRecordingControl=true, activ
     .sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.copiedAt-a.copiedAt);
   const selected=visible.find(entry=>entry.id===selection)??visible[0];
 
-  useEffect(()=>panelActive ? api.onClipboardHistory(()=>setRev(value=>value+1)) : undefined,[panelActive]);
+  const loaded = useRef<{query:string; rev:number} | null>(null);
+  const visiblePanel = useRef(panelActive);
+  useEffect(()=>{visiblePanel.current=panelActive;},[panelActive]);
+  useEffect(()=>api.onClipboardHistory(()=>{
+    loaded.current=null;
+    if(visiblePanel.current)setRev(value=>value+1);
+  }),[]);
   useEffect(()=>{
     if(!panelActive)return;
+    if(loaded.current?.query===query.trim() && loaded.current.rev===rev)return;
     let active=true;
     const timer=setTimeout(()=>{
       void api.clipboardList(query.trim()).then(items=>{
-        if(active){setEntries(items);setFailed(false);setLoadedQuery(query.trim());}
-      }).catch(()=>{if(active){setFailed(true);setLoadedQuery(query.trim());}}).finally(()=>{if(active)setLoading(false);});
+        if(active){loaded.current={query:query.trim(),rev};setEntries(items);setFailed(false);setLoadedQuery(query.trim());}
+      }).catch(()=>{if(active){loaded.current=null;setFailed(true);setLoadedQuery(query.trim());}}).finally(()=>{if(active)setLoading(false);});
     },query?150:0);
     return ()=>{active=false;clearTimeout(timer);};
   },[query,rev,panelActive]);

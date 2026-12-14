@@ -1,12 +1,14 @@
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState } from 'react';
 import { dayKey, type Provider, type UsageReport } from '../core/agent-usage';
+import { WidgetSnapshot } from '../core/widget-snapshot';
 
-const inFlight: Partial<Record<Provider, Promise<UsageReport>>> = {};
-function load(provider: Provider, refresh: boolean) {
-  return inFlight[provider] ??= invoke<UsageReport>('agent_usage', {provider, refresh})
-    .finally(() => { delete inFlight[provider]; });
-}
+const providers = ['codex','antigravity'] as const;
+const samples = {
+  codex: new WidgetSnapshot<UsageReport>(15_000),
+  antigravity: new WidgetSnapshot<UsageReport>(60_000),
+};
+let sampleDay = dayKey(Date.now());
 
 export function useAgentUsage(active: boolean) {
   const [now, setNow] = useState(Date.now);
@@ -16,47 +18,49 @@ export function useAgentUsage(active: boolean) {
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
-    let lastDay = dayKey(Date.now());
-    const next = {codex:0, antigravity:0};
-    const reading = new Set<Provider>();
-    function tick(force = false) {
+    const reading = new Map<Provider, Promise<UsageReport>>();
+    function tick(refresh = false) {
       if (document.hidden || cancelled) return;
       const time = Date.now();
       setNow(time);
       const day = dayKey(time);
-      if (lastDay !== day) {
-        next.codex = next.antigravity = 0;
-        lastDay = day;
+      if (sampleDay !== day) {
+        for (const provider of providers) samples[provider].invalidate();
+        sampleDay = day;
+        reading.clear();
+        setReports({});
       }
-      for (const provider of ['codex','antigravity'] as const) {
-        if (reading.has(provider) || (!force && time < next[provider])) continue;
-        reading.add(provider);
+      for (const provider of providers) {
+        if (reading.has(provider)) continue;
+        const sample = samples[provider];
+        const task = sample.read(() => invoke<UsageReport>('agent_usage', {provider, refresh})
+          .catch(():UsageReport => ({status:'unavailable', limits:[]})), refresh);
+        if (!task) continue;
+        reading.set(provider,task);
         setBusy(true);
-        void load(provider, force).then(report => {
-          if (!cancelled) setReports(current => ({...current,[provider]:report}));
-        }).catch(() => {
-          if (!cancelled) setReports(current => ({...current,[provider]:{status:'unavailable', limits:[]}}));
-        }).finally(() => {
+        void task.then(report => {
+          if (cancelled || reading.get(provider) !== task) return;
           reading.delete(provider);
-          const received = Date.now();
-          next[provider] = dayKey(received) === day ? received + (provider === 'codex' ? 15000 : 60000) : 0;
-          if (!cancelled && !reading.size) setBusy(false);
+          setReports(current => ({...current,[provider]:report}));
+          if (!reading.size) setBusy(false);
         });
       }
     }
-    const visibility = () => {
-      next.codex = next.antigravity = 0;
+    const resume = () => {
+      if (document.hidden) return;
+      setReports({codex:samples.codex.current?.value, antigravity:samples.antigravity.current?.value});
+      setBusy(reading.size > 0);
       tick();
     };
     refresh.current = () => tick(true);
-    tick();
+    resume();
     const timer = window.setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('visibilitychange', resume);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
       refresh.current = () => {};
-      document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('visibilitychange', resume);
     };
   }, [active]);
   return {reports, now, busy: active && busy, refresh: () => refresh.current()};
